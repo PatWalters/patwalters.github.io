@@ -1,0 +1,73 @@
+# Videos displayed on /videos/
+# Automatically sorted in reverse chronological order by `date` (YYYY-MM-DD).
+# `category` should be `talk` or `interview`.
+
+- title: "OpenADMET: Advancing Machine Learning for Drug Discovery through High-Quality Data and Prospective Open-Science Blind Challenges"
+  venue: "Broad Institute Machine Learning in Drug Discovery Symposium"
+  date: 2026-11-16
+  category: talk
+  youtube_id: QebT5TA7C0A
+  duration: "36:50"
+
+- title: "The Data Problem Killing Drug Discovery"
+  venue: "Talk at the Astera Institute"
+  date: 2026-05-20
+  category: talk
+  youtube_id: 7NXBQE6T2UI
+  duration: "55:31"
+
+- title: "Building Machine Learning Models Using Data from BindingDB"
+  venue: "Tutorial"
+  date: 2026-02-26
+  category: talk
+  youtube_id: R97Qikb7_38
+  duration: "1:19:11"
+
+- title: "Applying Active Learning in Drug Discovery"
+  venue: "Drug Hunter Flash Talk"
+  date: 2025-02-06
+  category: talk
+  youtube_id: GTwevhlz_x0
+  duration: "1:01:47"
+
+- title: "Benchmarking Machine Learning Models in Drug Discovery — You’re Probably Doing It Wrong"
+  venue: "NCATS In Silico Drug Discovery Workshop"
+  date: 2024-10-24
+  category: talk
+  youtube_id: 8TrRkGIWxfs
+  duration: "19:53"
+
+- title: "There's no free lunch - but you can get a discount, Active Learning in Drug Discovery"
+  venue: "M2D2 Seminar Series"
+  date: 2023-04-11
+  category: talk
+  youtube_id: QsjyKuazFlA
+  duration: "52:43"
+
+- title: "ML and Medicine Podcast"
+  venue: "AI for Drug Discovery"
+  date: 2023-03-23
+  category: interview
+  youtube_id: t4uPXcFag4M
+  duration: "49:57"
+
+- title: "Where the Rubber Hits the Road - Applying Machine Learning on Drug Discovery Projects"
+  venue: "Broad Institute Machine Learning in Drug Discovery Symposium"
+  date: 2022-10-24
+  category: talk
+  youtube_id: m2cbh2R9iU0
+  duration: "42:45"
+
+- title: "The Medicine & Machine Learning (MaML) Podcast"
+  venue: "AI for Drug Discovery with Pat Walters and Patrick Riley"
+  date: 2022-05-25
+  category: interview
+  youtube_id: csXpvcPPHD0
+  duration: "55:02"
+
+- title: "Data Professor Podcast"
+  venue: "Cheminformatics & Drug Discovery"
+  date: 2021-09-10
+  category: interview
+  youtube_id: 9zBzLkuFz8k
+  duration: "59:46"
