@@ -4,6 +4,17 @@ title: ""
 ---
 ## Talks
 <h3>
+OpenADMET: Advancing Machine Learning for Drug Discovery through High-Quality Data and Prospective Open-Science Blind Challenges<br/>
+Broad Institute Machine Learning in Drug Discovery Symposium<br/>
+November 16, 2026<br/>
+</h3>
+<a href="https://www.youtube.com/watch?v=QebT5TA7C0A" target="_blank">
+ <img src="https://img.youtube.com/vi/QebT5TA7C0A/maxresdefault.jpg" alt="Watch the video" />
+</a>
+
+
+
+<h3>
 The Data Problem Killing Drug Discovery<br/>
 Talk at the Astera Institute<br/>
 May 20, 2026<br/>
