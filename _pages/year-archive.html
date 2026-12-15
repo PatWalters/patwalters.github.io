@@ -6,16 +6,292 @@ author_profile: true
 redirect_from:
   - /wordpress/blog-posts/
 ---
-<img src="{{ site.baseurl }}/assets/images/practical_cheminformatics.png">
-This is the new home of the Practical Cheminformatics blog.  80 previous posts are still avilable at <a href="https://practicalcheminformatics.blogspot.com/">https://practicalcheminformatics.blogspot.com</a>
-
 {% include base_path %}
-{% capture written_year %}'None'{% endcapture %}
-{% for post in site.posts %}
-  {% capture year %}{{ post.date | date: '%Y' }}{% endcapture %}
-  {% if year != written_year %}
-    <h2 id="{{ year | slugify }}" class="archive__subtitle">{{ year }}</h2>
-    {% capture written_year %}{{ year }}{% endcapture %}
+{% assign all_posts = site.posts %}
+{% assign featured = all_posts.first %}
+
+{% comment %}Extract non-base64 featured image if available{% endcomment %}
+{% assign featured_img = "" %}
+{% if featured %}
+  {% if featured.header.teaser %}
+    {% assign featured_img = featured.header.teaser %}
+  {% elsif featured.excerpt contains 'src="' %}
+    {% assign src_parts = featured.excerpt | split: 'src="' %}
+    {% assign candidate_img = src_parts[1] | split: '"' | first %}
+    {% unless candidate_img contains 'data:image' %}
+      {% assign featured_img = candidate_img %}
+    {% endunless %}
   {% endif %}
-  {% include archive-single.html %}
-{% endfor %}
+{% endif %}
+
+<div class="blog-page">
+  <div class="blog-hero">
+    <div class="blog-hero__banner">
+      <img src="{{ base_path }}/assets/images/practical_cheminformatics.png" alt="Practical Cheminformatics">
+    </div>
+    <div class="blog-hero__bar">
+      <p class="blog-hero__tagline">Essays, code, and practical perspectives on cheminformatics, ML, and drug discovery.</p>
+      <a class="blog-hero__legacy" href="https://practicalcheminformatics.blogspot.com/" target="_blank" rel="noopener noreferrer">
+        80 earlier posts on Blogger &#8599;
+      </a>
+    </div>
+  </div>
+
+  <div class="blog-controls">
+    <div class="blog-controls__top">
+      <div class="blog-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="blog-search-input" class="blog-search__input" placeholder="Search posts by title, topic, or keyword..." aria-label="Search blog posts">
+        <button type="button" id="blog-search-clear" class="blog-search__clear" aria-label="Clear search">&times;</button>
+      </div>
+      <span class="blog-stats" id="blog-stats">{{ all_posts.size }} posts</span>
+    </div>
+
+    <div class="blog-filters" role="tablist" aria-label="Filter posts by topic">
+      <button type="button" class="blog-filter-btn is-active" data-tag="all" role="tab" aria-selected="true">
+        All <span class="blog-filter-btn__count">{{ all_posts.size }}</span>
+      </button>
+      {% assign tag_pairs = "" %}
+      {% for tag in site.tags %}
+        {% if tag[1].size >= 2 %}
+          {% assign padded_count = tag[1].size | prepend: "000" | slice: -3, 3 %}
+          {% assign tag_pairs = tag_pairs | append: padded_count | append: "::" | append: tag[0] | append: "||" %}
+        {% endif %}
+      {% endfor %}
+      {% assign sorted_tags = tag_pairs | split: "||" | sort | reverse %}
+      {% for item in sorted_tags %}
+        {% if item != "" %}
+          {% assign parts = item | split: "::" %}
+          {% assign tag_count = parts[0] | plus: 0 %}
+          {% assign tag_name = parts[1] %}
+          <button type="button" class="blog-filter-btn" data-tag="{{ tag_name | downcase | escape }}" role="tab" aria-selected="false">
+            {{ tag_name }} <span class="blog-filter-btn__count">{{ tag_count }}</span>
+          </button>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="blog-active-filter" id="blog-active-filter">
+    <span id="blog-active-filter-text"></span>
+    <button type="button" id="blog-active-filter-reset">Show all posts</button>
+  </div>
+
+  {% if featured %}
+    {% assign f_words = featured.content | strip_html | number_of_words %}
+    {% assign f_mins = f_words | divided_by: 200 %}
+    {% if f_mins < 1 %}{% assign f_mins = 1 %}{% endif %}
+    {% assign f_excerpt = featured.excerpt | strip_html | normalize_whitespace %}
+    {% assign f_prefix = f_excerpt | slice: 0, 13 %}
+    {% if f_prefix == "Introduction " %}{% assign f_excerpt = f_excerpt | remove_first: "Introduction " %}{% endif %}
+    {% capture f_tags_attr %}{% for t in featured.tags %}|{{ t | downcase }}|{% endfor %}{% endcapture %}
+
+    <div class="blog-featured"
+         data-tags="{{ f_tags_attr | escape }}"
+         data-search="{{ featured.title | downcase | escape }} {{ f_excerpt | downcase | escape }} {{ featured.tags | join: ' ' | downcase | escape }}">
+      <a class="blog-featured__card{% if featured_img == '' %} blog-featured__card--no-img{% endif %}" href="{{ base_path }}{{ featured.url }}">
+        {% if featured_img != "" %}
+        <div class="blog-featured__img">
+          <img src="{{ featured_img }}" alt="{{ featured.title | escape }}">
+        </div>
+        {% endif %}
+        <div class="blog-featured__body">
+          <div class="blog-meta">
+            <span class="blog-badge blog-badge--latest">Latest</span>
+            <time datetime="{{ featured.date | date_to_xmlschema }}">{{ featured.date | date: "%B %-d, %Y" }}</time>
+            <span class="blog-meta__dot">&middot;</span>
+            <span>{{ f_mins }} min read</span>
+          </div>
+          <h2 class="blog-featured__title">{{ featured.title }}</h2>
+          <p class="blog-featured__excerpt">{{ f_excerpt | truncatewords: 36 }}</p>
+          <div class="blog-featured__footer">
+            <span class="blog-featured__cta">Read post &rarr;</span>
+            {% if featured.tags.size > 0 %}
+            <div class="blog-tags">
+              {% for t in featured.tags %}
+              <span class="blog-tag">{{ t }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    </div>
+  {% endif %}
+
+  {% assign posts_by_year = all_posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+  {% for year_group in posts_by_year %}
+    <section class="blog-year-group" data-year="{{ year_group.name }}">
+      <div class="blog-year-header">
+        <h2 id="{{ year_group.name | slugify }}">{{ year_group.name }}</h2>
+        <span class="blog-year-count">{{ year_group.items.size }} {% if year_group.items.size == 1 %}post{% else %}posts{% endif %}</span>
+      </div>
+      <div class="blog-list">
+        {% for post in year_group.items %}
+          {% assign p_words = post.content | strip_html | number_of_words %}
+          {% assign p_mins = p_words | divided_by: 200 %}
+          {% if p_mins < 1 %}{% assign p_mins = 1 %}{% endif %}
+          {% assign p_excerpt = post.excerpt | strip_html | normalize_whitespace %}
+          {% assign p_prefix = p_excerpt | slice: 0, 13 %}
+          {% if p_prefix == "Introduction " %}{% assign p_excerpt = p_excerpt | remove_first: "Introduction " %}{% endif %}
+          {% capture p_tags_attr %}{% for t in post.tags %}|{{ t | downcase }}|{% endfor %}{% endcapture %}
+
+          <article class="blog-card"
+                   data-is-featured="{% if post.url == featured.url %}true{% else %}false{% endif %}"
+                   data-tags="{{ p_tags_attr | escape }}"
+                   data-search="{{ post.title | downcase | escape }} {{ p_excerpt | downcase | escape }} {{ post.tags | join: ' ' | downcase | escape }}">
+            <div class="blog-card__meta-row">
+              <div class="blog-meta">
+                <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
+                <span class="blog-meta__dot">&middot;</span>
+                <span>{{ p_mins }} min read</span>
+              </div>
+              {% if post.tags.size > 0 %}
+              <div class="blog-tags">
+                {% for t in post.tags %}
+                <button type="button" class="blog-tag js-tag-filter" data-tag="{{ t | downcase | escape }}" data-tag-label="{{ t | escape }}">{{ t }}</button>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            <h3 class="blog-card__title">
+              <a href="{{ base_path }}{{ post.url }}" rel="permalink">{{ post.title }}</a>
+            </h3>
+            <p class="blog-card__excerpt">{{ p_excerpt | truncatewords: 40 }}</p>
+            <span class="blog-card__read" aria-hidden="true">Read article <span>&rarr;</span></span>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+
+  <div class="blog-empty" id="blog-empty">
+    <p>No posts match your current filter.</p>
+    <button type="button" id="blog-empty-reset">Reset filters</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var searchInput = document.getElementById('blog-search-input');
+  var searchClear = document.getElementById('blog-search-clear');
+  var filterBtns = document.querySelectorAll('.blog-filter-btn');
+  var tagBtns = document.querySelectorAll('.js-tag-filter');
+  var featured = document.querySelector('.blog-featured');
+  var yearGroups = document.querySelectorAll('.blog-year-group');
+  var cards = document.querySelectorAll('.blog-card');
+  var statsEl = document.getElementById('blog-stats');
+  var activeBanner = document.getElementById('blog-active-filter');
+  var activeText = document.getElementById('blog-active-filter-text');
+  var activeReset = document.getElementById('blog-active-filter-reset');
+  var emptyState = document.getElementById('blog-empty');
+  var emptyReset = document.getElementById('blog-empty-reset');
+
+  var currentTag = 'all';
+  var currentTagLabel = '';
+  var currentQuery = '';
+
+  function matches(el) {
+    var tagMatch = currentTag === 'all' || (el.getAttribute('data-tags') || '').indexOf('|' + currentTag + '|') !== -1;
+    var queryMatch = !currentQuery || (el.getAttribute('data-search') || '').indexOf(currentQuery) !== -1;
+    return tagMatch && queryMatch;
+  }
+
+  function applyFilters() {
+    var isDefault = currentTag === 'all' && !currentQuery;
+
+    // Show featured card only in default unfiltered state; when filtering, show it in the list
+    if (featured) {
+      featured.classList.toggle('is-hidden', !isDefault);
+    }
+
+    var visibleCount = 0;
+    yearGroups.forEach(function (group) {
+      var groupVisible = 0;
+      group.querySelectorAll('.blog-card').forEach(function (card) {
+        var isFeaturedItem = card.getAttribute('data-is-featured') === 'true';
+        var show = isDefault ? !isFeaturedItem : matches(card);
+        card.classList.toggle('is-hidden', !show);
+        if (show) {
+          groupVisible++;
+          visibleCount++;
+        }
+      });
+
+      group.classList.toggle('is-hidden', groupVisible === 0);
+      var countEl = group.querySelector('.blog-year-count');
+      if (countEl) {
+        countEl.textContent = groupVisible + (groupVisible === 1 ? ' post' : ' posts');
+      }
+    });
+
+    var totalShown = visibleCount + (isDefault && featured ? 1 : 0);
+    statsEl.textContent = totalShown + (totalShown === 1 ? ' post' : ' posts');
+
+    // Sync top filter pills
+    var matchedTopPill = false;
+    filterBtns.forEach(function (btn) {
+      var active = btn.getAttribute('data-tag') === currentTag;
+      if (active) { matchedTopPill = true; }
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    // Show active custom tag banner if user clicked a card tag not in top pills
+    if (currentTag !== 'all' && !matchedTopPill) {
+      activeText.textContent = 'Filtered by topic: ' + (currentTagLabel || currentTag);
+      activeBanner.classList.add('is-visible');
+    } else {
+      activeBanner.classList.remove('is-visible');
+    }
+
+    searchClear.classList.toggle('is-visible', currentQuery.length > 0);
+    emptyState.classList.toggle('is-visible', totalShown === 0);
+  }
+
+  function resetAll() {
+    currentTag = 'all';
+    currentTagLabel = '';
+    currentQuery = '';
+    searchInput.value = '';
+    applyFilters();
+  }
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentTag = btn.getAttribute('data-tag');
+      currentTagLabel = '';
+      applyFilters();
+    });
+  });
+
+  tagBtns.forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      currentTag = btn.getAttribute('data-tag');
+      currentTagLabel = btn.getAttribute('data-tag-label') || currentTag;
+      applyFilters();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  searchInput.addEventListener('input', function () {
+    currentQuery = searchInput.value.trim().toLowerCase();
+    applyFilters();
+  });
+
+  searchClear.addEventListener('click', function () {
+    currentQuery = '';
+    searchInput.value = '';
+    searchInput.focus();
+    applyFilters();
+  });
+
+  activeReset.addEventListener('click', resetAll);
+  emptyReset.addEventListener('click', resetAll);
+
+  // Initial state hides duplicate featured post in the 2026 list
+  applyFilters();
+})();
+</script>
